@@ -11,6 +11,7 @@ import javax.swing.table.DefaultTableModel;
 import modelo.Algoritmo;
 import modelo.Resultado;
 import util.GeneradorDatos;
+import grafica.VentanaGrafica;
 
 /**
  * Panel principal de la interfaz. Aqui el usuario:
@@ -387,6 +388,9 @@ public class PanelAnalizador extends JPanel {
         try {
             List<Resultado> resultados = tarea.get();
             llenarTabla(resultados);
+            if (!resultados.isEmpty()) {
+                VentanaGrafica.mostrar(resultados, tituloGrafica(resultados));
+            }
             long omitidos = resultados.stream().filter(r -> !r.completado()).count();
             estado("Listo: " + resultados.size() + " mediciones"
                     + (omitidos > 0 ? " (" + omitidos + " omitidas)" : "") + ".", COLOR_OK);
@@ -397,6 +401,17 @@ public class PanelAnalizador extends JPanel {
             Thread.currentThread().interrupt();
             estado("Se interrumpió la ejecución.", COLOR_ERROR);
         }
+    }
+
+    private static String tituloGrafica(List<Resultado> resultados) {
+        int max = 0;
+        for (Resultado r : resultados) {
+            max = Math.max(max, r.entrada());
+        }
+        boolean busqueda = resultados.get(0).algoritmo().getCategoria() == Algoritmo.Categoria.BUSQUEDA;
+        return busqueda
+                ? "Busquedas - tamano hasta " + String.format("%,d", max)
+                : "Iterativos VS recursivos - N hasta " + max;
     }
 
     private void llenarTabla(List<Resultado> resultados) {
