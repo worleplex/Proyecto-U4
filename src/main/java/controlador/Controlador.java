@@ -24,7 +24,7 @@ public class Controlador {
 
     public static final int BASE_POTENCIA = 2;
 
-   //pusimos este limite ya que este algoritmos tiene un tiempo exponencial
+    //pusimos este limite ya que este algoritmos tiene un tiempo exponencial
     public static final int LIMITE_FIBONACCI_RECURSIVO = 35;
 
     // cuantos puntos (valores de n) se miden como maximo en la serie de iterativos/recursivos
@@ -48,10 +48,10 @@ public class Controlador {
         if (categorias.size() > 1) {
             throw new IllegalArgumentException(
                     "Solo se pueden comparar algoritmos de la misma categoría (búsquedas con búsquedas, "
-                    + "iterativos/recursivos entre sí) porque usan entradas distintas.");
+                            + "iterativos/recursivos entre sí) porque usan entradas distintas.");
         }
     }
-    
+
     /**
      * mide los algoritmos de busqueda para cada tamano permitido que sea menor o igual a tamanoMaximo
      * (por ejemplo, 10,000 mide 100, 1,000 y 10,000). Todos buscan el mismo dato sobre los mismos valores:
@@ -86,16 +86,54 @@ public class Controlador {
         return medirBusquedasUnTamano(seleccion, tamano, datoBuscar);
     }
 
+    /**
+     * mide los algoritmos de busqueda sobre los arreglos que genero el usuario desde la interfaz
+     * (asi el "dato existente" que eligio si esta en el arreglo que se mide).
+     *
+     * @param aleatorio       arreglo aleatorio generado por el usuario (lo usan las lineales)
+     * @param ordenado        copia ordenada de ese arreglo (la usa la binaria)
+     * @param datoBuscar      dato que escribio el usuario
+     * @param incluirMenores  si es true tambien mide los tamanos permitidos menores (con arreglos nuevos)
+     *                        para que la grafica muestre la tendencia; el ultimo punto es el arreglo del usuario
+     */
+    public List<Resultado> ejecutarBusquedas(List<Algoritmo> seleccion, int[] aleatorio, int[] ordenado,
+                                             int datoBuscar, boolean incluirMenores) {
+        validarSeleccion(seleccion);
+        validarCategoria(seleccion, Algoritmo.Categoria.BUSQUEDA);
+        if (aleatorio == null || ordenado == null || aleatorio.length != ordenado.length) {
+            throw new IllegalArgumentException("Primero genera los arreglos.");
+        }
+        if (!GeneradorDatos.tamanoValido(aleatorio.length)) {
+            throw new IllegalArgumentException("Tamaño no permitido. Usa 100, 1000, 10000, 100000 o 500000.");
+        }
+
+        List<Resultado> resultados = new ArrayList<>();
+        if (incluirMenores) {
+            for (int tamano : GeneradorDatos.TAMANIOS) {
+                if (tamano >= aleatorio.length) {
+                    break;
+                }
+                resultados.addAll(medirBusquedasUnTamano(seleccion, tamano, datoBuscar));
+            }
+        }
+        resultados.addAll(medirBusquedas(seleccion, aleatorio, ordenado, datoBuscar));
+        return resultados;
+    }
+
     private List<Resultado> medirBusquedasUnTamano(List<Algoritmo> seleccion, int tamano, int dato) {
         int[] aleatorio = GeneradorDatos.aleatorio(tamano);
         int[] ordenado = GeneradorDatos.ordenado(aleatorio);
+        return medirBusquedas(seleccion, aleatorio, ordenado, dato);
+    }
 
+    private List<Resultado> medirBusquedas(List<Algoritmo> seleccion, int[] aleatorio, int[] ordenado, int dato) {
+        int tamano = aleatorio.length;
         List<Resultado> resultados = new ArrayList<>();
         for (Algoritmo alg : seleccion) {
             double ns = switch (alg) {
                 case BUSQUEDA_LINEAL -> Medidor.medir(() -> AlgoritmoBusqueda.busquedaLineal(aleatorio, dato));
                 case BUSQUEDA_LINEAL_CENTINELA ->
-                        Medidor.medir(() -> AlgoritmoBusqueda.busquedaLinealCentinerl(aleatorio, dato));
+                        Medidor.medir(() -> AlgoritmoBusqueda.busquedaLinealCentinela(aleatorio, dato));
                 case BUSQUEDA_BINARIA -> Medidor.medir(() -> AlgoritmoBusqueda.busquedaBinaria(ordenado, dato));
                 default -> throw new IllegalStateException("No es un algoritmo de búsqueda: " + alg);
             };
@@ -103,7 +141,7 @@ public class Controlador {
         }
         return resultados;
     }
-    
+
     /**
      * mide los algoritmos iterativos/recursivos para varios valores de n entre 1 y nMaximo
      *

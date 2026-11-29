@@ -8,6 +8,6 @@
     <properties>
         <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
         <maven.compiler.release>25</maven.compiler.release>
-        <exec.mainClass>itson.proyectou4.ProyectoU4</exec.mainClass>
+        <exec.mainClass>main.proyectou4.ProyectoU4</exec.mainClass>
     </properties>
 </project>
