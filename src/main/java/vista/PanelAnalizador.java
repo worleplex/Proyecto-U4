@@ -13,15 +13,6 @@ import modelo.Resultado;
 import util.GeneradorDatos;
 import grafica.VentanaGrafica;
 
-/**
- * Panel principal de la interfaz. Aqui el usuario:
- * 1. elige la categoria (busquedas o iterativos/recursivos),
- * 2. marca de 2 a 3 algoritmos,
- * 3. genera los arreglos y escribe el dato a buscar, o elige N (1 a 1000),
- * 4. presiona Ejecutar.
- *
- * Al terminar, los resultados se muestran en la tabla.
- */
 public class PanelAnalizador extends JPanel {
 
     private static final String TARJETA_BUSQUEDA = "busqueda";
@@ -71,6 +62,8 @@ public class PanelAnalizador extends JPanel {
             return false;
         }
     };
+
+    private final JButton btnLimpiar = new JButton("Limpiar resultados");
 
     private boolean ejecutando = false;
 
@@ -191,6 +184,24 @@ public class PanelAnalizador extends JPanel {
         return p;
     }
     private JComponent crearPanelResultados() {
+        JPanel p = new JPanel(new BorderLayout(0, 5));
+        p.add(crearTablaResultados(), BorderLayout.CENTER);
+
+        btnLimpiar.setToolTipText("Borra la tabla de resultados (útil con iterativos/recursivos, que llenan muchas filas)");
+        btnLimpiar.addActionListener(e -> limpiarResultados());
+        JPanel abajo = new JPanel(new FlowLayout(FlowLayout.RIGHT, 5, 2));
+        abajo.add(btnLimpiar);
+        p.add(abajo, BorderLayout.SOUTH);
+        return p;
+    }
+
+    /** Deja vacia la tabla de resultados. */
+    private void limpiarResultados() {
+        modeloTabla.setRowCount(0);
+        estado("Resultados limpiados.", Color.DARK_GRAY);
+    }
+
+    private JComponent crearTablaResultados() {
         JTable tabla = new JTable(modeloTabla);
         tabla.setFillsViewportHeight(true);
         tabla.setAutoCreateRowSorter(true);

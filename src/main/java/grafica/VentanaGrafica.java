@@ -19,17 +19,9 @@ import javax.swing.SwingUtilities;
 import javax.swing.WindowConstants;
 import modelo.Resultado;
 
-/**
- * Ventana que muestra la grafica comparativa con sus controles.
- *
- * Uso desde la interfaz (despues de llamar al Controlador):
- * <pre>
- *     VentanaGrafica.mostrar(resultados, "Busquedas - tamano maximo 10,000");
- * </pre>
- * Si prefieren meter la grafica dentro de su propia ventana, pueden usar directamente
- * {@link GraficaTiempos} (es un JPanel) y llamar a setResultados(...).
- */
 public class VentanaGrafica extends JFrame {
+
+    private static VentanaGrafica actual;
 
     private final GraficaTiempos grafica = new GraficaTiempos();
     private final JLabel resumen = new JLabel(" ");
@@ -39,6 +31,14 @@ public class VentanaGrafica extends JFrame {
     public VentanaGrafica(List<Resultado> resultados, String titulo) {
         super("Analizador de Complejidad Temporal - Grafica");
         setDefaultCloseOperation(WindowConstants.DISPOSE_ON_CLOSE);
+        addWindowListener(new java.awt.event.WindowAdapter() {
+            @Override
+            public void windowClosed(java.awt.event.WindowEvent e) {
+                if (actual == VentanaGrafica.this) {
+                    actual = null;
+                }
+            }
+        });
 
         JPanel controles = new JPanel(new FlowLayout(FlowLayout.LEFT, 12, 6));
         controles.add(new JLabel("Tipo de grafica:"));
@@ -71,9 +71,19 @@ public class VentanaGrafica extends JFrame {
         setLocationRelativeTo(null);
     }
 
-    /** Abre la ventana en el hilo de eventos de Swing. */
     public static void mostrar(List<Resultado> resultados, String titulo) {
-        SwingUtilities.invokeLater(() -> new VentanaGrafica(resultados, titulo).setVisible(true));
+        SwingUtilities.invokeLater(() -> {
+            VentanaGrafica nueva = new VentanaGrafica(resultados, titulo);
+            if (actual != null) {
+                // la nueva ocupa el mismo lugar y tamano que la anterior, y la anterior se cierra
+                if (actual.isShowing()) {
+                    nueva.setBounds(actual.getBounds());
+                }
+                actual.dispose();
+            }
+            actual = nueva;
+            nueva.setVisible(true);
+        });
     }
 
     public GraficaTiempos getGrafica() {
